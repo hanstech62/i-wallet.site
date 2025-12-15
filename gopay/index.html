@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Wallet Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+    body{background:#f4f6fb;color:#111;overflow-x:hidden}
+
+    /* SPLASH SCREEN */
+    .splash{
+      position:fixed;inset:0;background:#00a3e0;
+      display:flex;align-items:center;justify-content:center;
+      z-index:9999;animation:fadeOut 1s ease 2.5s forwards
+    }
+    .logo{
+      font-size:42px;font-weight:700;color:#fff;
+      animation:pop 1.2s ease infinite alternate
+    }
+
+    .splash video{width:100%;height:100%;object-fit:cover}
+
+
+    /* HEADER */
+    header{
+      padding:20px;display:flex;justify-content:space-between;align-items:center
+    }
+    header h1{color:#00a3e0;font-size:22px}
+
+    /* CARD */
+    .card{
+      margin:20px;border-radius:18px;padding:22px;
+      background:linear-gradient(135deg,#00a3e0,#0077b6);
+      color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15)
+    }
+    .saldo{font-size:28px;font-weight:700;margin-top:10px}
+
+    /* ACTIONS */
+    .actions{
+      display:grid;grid-template-columns:repeat(4,1fr);
+      gap:14px;margin:20px
+    }
+    .action{
+      background:#fff;border-radius:14px;padding:14px;text-align:center;
+      box-shadow:0 5px 20px rgba(0,0,0,.08);
+      transition:.25s
+    }
+    .action:hover{transform:translateY(-4px)}
+
+    /* TRANSAKSI */
+    .list{margin:20px}
+    .item{
+      background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;
+      display:flex;justify-content:space-between;
+      box-shadow:0 5px 15px rgba(0,0,0,.05)
+    }
+
+    /* BOTTOM NAV */
+    nav{
+      position:fixed;bottom:0;left:0;right:0;
+      background:#fff;display:flex;justify-content:space-around;
+      padding:12px 0;box-shadow:0 -5px 20px rgba(0,0,0,.08)
+    }
+    nav a{text-decoration:none;color:#777;font-weight:600}
+    nav a.active{color:#00a3e0}
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH -->
+  <div class="splash">
+  <video id="introVideo" autoplay muted playsinline>
+    <source src="I-WALLET.mp4" type="video/mp4">
+  </video>
+</div>
+  </div>
+
+  <header>
+    <h1>Hi, User 👋</h1>
+    <span>🔔</span>
+  </header>
+
+  <section class="card">
+    <div>Saldo Kamu</div>
+    <div class="saldo">Rp 1.250.000</div>
+  </section>
+
+  <section class="actions">
+  <div class="action" onclick="topUp()">➕<br>Top Up</div>
+  <div class="action" onclick="sendMoney()">📤<br>Kirim</div>
+  <div class="action" onclick="receiveMoney()">📥<br>Terima</div>
+  <div class="action" onclick="pay()">💳<br>Bayar</div>
+</section>
+
+  <section class="list">
+    <div class="item"><span>Transfer</span><span>-Rp50.000</span></div>
+    <div class="item"><span>Top Up</span><span>+Rp200.000</span></div>
+    <div class="item"><span>Pembayaran</span><span>-Rp75.000</span></div>
+  </section>
+
+  <nav>
+    <a class="active">Home</a>
+    <a>Riwayat</a>
+    <a>Promo</a>
+    <a>Akun</a>
+  </nav>
+
+  <script>
+  // =============================
+  // AUTH + SPLASH VIDEO FIX
+  // =============================
+  const splash = document.querySelector('.splash');
+  const video = document.getElementById('introVideo');
+
+  const appHTML = `
+  ${''}
+  `;
+
+  function showAuth(){
+    document.body.innerHTML = `
+      <div style="padding:30px">
+        <h2 style="color:#00a3e0">Login / Daftar</h2><br>
+        <input id="phone" placeholder="Nomor Telepon" style="width:100%;padding:14px;border-radius:12px;border:1px solid #ccc;margin-bottom:12px">
+        <button onclick="login()" style="width:100%;padding:14px;border:none;border-radius:14px;background:#00a3e0;color:#fff;font-size:16px">Masuk</button>
+      </div>
+    `;
+  }
+
+  function login(){
+    const phone = document.getElementById('phone').value;
+    if(phone.length < 9){alert('Nomor tidak valid');return}
+    localStorage.setItem('user', phone);
+    location.reload();
+  }
+
+  function goNext(){
+    splash.style.display = 'none';
+    if(!localStorage.getItem('user')){
+      showAuth();
+    }
+  }
+
+  // kalau video selesai
+  if(video){
+    video.onended = goNext;
+  }
+
+  // fallback kalau video error / gak ke-play
+  setTimeout(goNext, 4000);
+
+  // =============================
+  // E-WALLET FUNCTIONS (DEMO)
+  // =============================
+  let saldo = 1250000;
+
+  function updateSaldo(){
+    const saldoEl = document.querySelector('.saldo');
+    if(saldoEl) saldoEl.innerText = 'Rp ' + saldo.toLocaleString('id-ID');
+  }
+
+  function addHistory(text, amount){
+    const list = document.querySelector('.list');
+    const item = document.createElement('div');
+    item.className = 'item';
+    item.innerHTML = `<span>${text}</span><span>${amount}</span>`;
+    list.prepend(item);
+  }
+
+  function topUp(){
+    const amt = prompt('Masukkan nominal Top Up');
+    if(!amt) return;
+    saldo += parseInt(amt);
+    updateSaldo();
+    addHistory('Top Up', '+Rp' + parseInt(amt).toLocaleString('id-ID'));
+  }
+
+  function sendMoney(){
+    const amt = prompt('Kirim berapa?');
+    if(!amt || amt > saldo) return alert('Saldo tidak cukup');
+    saldo -= parseInt(amt);
+    updateSaldo();
+    addHistory('Kirim Uang', '-Rp' + parseInt(amt).toLocaleString('id-ID'));
+  }
+
+  function receiveMoney(){
+    const amt = prompt('Terima berapa?');
+    if(!amt) return;
+    saldo += parseInt(amt);
+    updateSaldo();
+    addHistory('Terima Uang', '+Rp' + parseInt(amt).toLocaleString('id-ID'));
+  }
+
+  function pay(){
+    const amt = prompt('Bayar berapa?');
+    if(!amt || amt > saldo) return alert('Saldo tidak cukup');
+    saldo -= parseInt(amt);
+    updateSaldo();
+    addHistory('Pembayaran', '-Rp' + parseInt(amt).toLocaleString('id-ID'));
+  }
+
+  updateSaldo();
+</script>
+</body>
+</html>
+<!-- OVERLAY MODAL -->
+<div id="overlay" class="overlay">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <input id="modalInput" type="number" placeholder="Masukkan nominal">
+    <div class="modal-btn">
+      <button onclick="closeModal()">Batal</button>
+      <button class="primary" onclick="confirmAction()">Lanjut</button>
+    </div>
+  </div>
+</div>
